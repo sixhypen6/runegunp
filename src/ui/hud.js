@@ -8,7 +8,7 @@
    UI — HUD, rune choice, boss choice, held codex, pause,
    vault, menus, state machine
    ========================================================= */
-const OVERLAYS = { menu: "menu", vault: "vault", glossary: "glossary", leaderboard: "leaderboardScreen", lobby: "coopLobby", wait: "partnerWait", pause: "pause", held: "runesHeld", rune: "runeChoice", choice: "bossChoice", continue: "continueScreen", resume: "resumeScreen", dead: "death", ending: "voidChoice", ascend: "ascend", blackjack: "blackjack" };
+const OVERLAYS = { menu: "menu", vault: "vault", glossary: "glossary", leaderboard: "leaderboardScreen", lobby: "coopLobby", wait: "partnerWait", pause: "pause", held: "runesHeld", rune: "runeChoice", shop: "brokerShop", choice: "bossChoice", continue: "continueScreen", resume: "resumeScreen", dead: "death", ending: "voidChoice", ascend: "ascend", blackjack: "blackjack" };
 function setState(s) {
   /* leaving a TEST TOOLS run for the menu hands the real save back */
   if (s === "menu" && Game.devRun) devEndRun();
@@ -17,7 +17,7 @@ function setState(s) {
      survive the overlay and burn as a dead ~0.2s freeze on resume */
   if (s === "play") Game.hitstop = 0;
   for (const k in OVERLAYS) $(OVERLAYS[k]).classList.toggle("on", k === s);
-  const inGame = s === "play" || s === "pause" || s === "held" || s === "rune" || s === "choice" || s === "wait" || s === "blackjack";
+  const inGame = s === "play" || s === "pause" || s === "held" || s === "rune" || s === "shop" || s === "choice" || s === "wait" || s === "blackjack";
   /* the souls counter moves (or vanishes) with the HUD, so any cached target is stale;
      a payout still in flight would otherwise hang frozen behind the overlay */
   markHudDirty();

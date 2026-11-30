@@ -8,7 +8,7 @@
 
 /* states in which the run clock is allowed to advance — an allow-list, so any
    new overlay/state added later freezes the clock until it is opted in */
-const RUN_TIMER_STATES = new Set(["play", "blackjack", "rune", "choice", "wait"]);
+const RUN_TIMER_STATES = new Set(["play", "blackjack", "rune", "shop", "choice", "wait"]);
 
 /* 1:23.456 — minutes unpadded, milliseconds always three digits */
 function fmtRunTime(sec) {

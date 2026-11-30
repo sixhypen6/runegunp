@@ -775,6 +775,41 @@ const Coop = {
         const from = m.pickerIdx ?? (peer && peer.idx);
         if (this._canPick(from)) this._hostReroll(m.slot, from);
       } break;
+      /* THE SOULBROKER: a guest buys from the shared purse, but the host owns
+         the purse — it recomputes the price and grants the rune itself */
+      case "brokerBuy": if (Net.role === "host") {
+        const ch = players[m.pickerIdx ?? (peer && peer.idx)];
+        if (typeof brokerIs === "function" && brokerIs(ch) && m.id) {
+          const price = brokerPrice(ch, m.id);
+          if ((Game.score || 0) >= price) {
+            brokerCharge(ch, m.id, price);
+            Net.sendR({ t: "runeGranted", idx: ch.idx, id: m.id, pickerIdx: ch.idx });
+          }
+        }
+      } break;
+      case "brokerReroll": if (Net.role === "host") {
+        const ch = players[m.pickerIdx ?? (peer && peer.idx)];
+        if (typeof brokerIs === "function" && brokerIs(ch)) {
+          const cost = brokerRerollPrice(Game.broker);
+          if ((Game.score || 0) >= cost) {
+            Game.score -= cost;
+            updateScore();
+            const ids = brokerRoll(ch);
+            Net.sendR({ t: "brokerStock", pickerIdx: ch.idx, ids });
+            if (ch.idx === Net.localIdx) {
+              Game.broker = { ids, rerolls: ((Game.broker && Game.broker.rerolls) || 0) + 1 };
+              brokerRender();
+            }
+          }
+        }
+      } break;
+      case "brokerStock": if (Net.role === "guest") {
+        if ((m.pickerIdx ?? Net.localIdx) === Net.localIdx && Game.broker) {
+          Game.broker.ids = m.ids || [];
+          Game.broker.rerolls = (Game.broker.rerolls || 0) + 1;
+          if (typeof brokerRender === "function") brokerRender();
+        }
+      } break;
       /* chat: host rebroadcasts so every warden hears it; dedupe by id keeps
          the sender's own echo from double-posting */
       case "chat": this.chatAdd(m);
@@ -1305,6 +1340,8 @@ const Coop = {
     else toast("YOU DESCEND TOGETHER");
     this._floorReady = true;
     setState("play");
+    /* THE SOULBROKER lays his table on the guest's screen too (rides over play) */
+    if (typeof brokerFloorOpen === "function") brokerFloorOpen();
   },
 
   /* ---------------- a partner is gone ---------------- */

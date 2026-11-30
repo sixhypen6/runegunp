@@ -109,7 +109,9 @@ function resetRun(cfgs) {
   /* rune choices never carry across descents */
   Game.pendingPickup = null; Game.pendingPickupBy = 0; Game.pendingPickups = [];
   Game.runeOverlayBy = null;
+  Game.broker = null;
   if (typeof hideRuneOverlay === "function") hideRuneOverlay();
+  if (typeof brokerClose === "function") brokerClose(true);
   Game.starConquered = false; Game.horizonFed = 0;
   Game.unknownDue = false; Game.unknownConquered = false;
   if (!cfgs) cfgs = [localPlayerCfg()];
@@ -237,6 +239,8 @@ function setupFloor(first) {
     toast("YOU DESCEND INTO " + F.name); AudioFX.portal();
     if (typeof RunTimer !== "undefined") RunTimer.split(F.name);   // floor split for the speed clock
   }
+  /* THE SOULBROKER lays his table as the gate shuts behind him */
+  if (!first && typeof brokerFloorOpen === "function") brokerFloorOpen();
 }
 
 function spawnChest() {

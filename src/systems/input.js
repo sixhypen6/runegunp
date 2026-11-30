@@ -104,6 +104,9 @@ function uiBack() {
   if (Game.state === "blackjack") { closeBlackjack(); return; }
   if (Game.state === "glossary") { closeGlossary(); return; }
   if (Game.state === "leaderboard") { closeLeaderboard(); return; }
+  /* THE SOULBROKER's table: Escape walks away from it */
+  if (Game.broker && typeof brokerLeave === "function") { brokerLeave(); return; }
+  if (Game.state === "shop") { if (typeof brokerLeave === "function") brokerLeave(); return; }
   if (Game.state === "play" || Game.state === "pause") togglePause();
   else if (Game.state === "held") toggleRunesHeld();
   else if (Game.state === "vault") closeVault();

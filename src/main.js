@@ -82,6 +82,12 @@ function frame(now) {
           !$("runeChoice").classList.contains("on")) {
         $("runeChoice").classList.add("on");
       }
+      /* the SOULBROKER's table rides over live play in co-op — a pause/resume
+         cycle hides every overlay, so put it back while it is still open */
+      if (Game.broker && Game.state === "play" &&
+          !$("brokerShop").classList.contains("on")) {
+        $("brokerShop").classList.add("on");
+      }
     }
   } catch (e) {
     noteCrash("frame", e);

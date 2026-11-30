@@ -39,6 +39,8 @@ const Game = {
      Only used when the run keeps simulating while a warden picks. */
   pendingPickups: [],
   runeOverlayBy: null,    // player index whose rune cards ride over live play (no-pause), else null
+  /* THE SOULBROKER's table: { ids, rerolls } while it stands open, else null */
+  broker: null,
   banked: false,
   continuesUsed: 0,      // revives taken this run (souls or ad) — capped at MAX_CONTINUES
   flawless: true,         // no damage taken the ENTIRE run so far — one hit forfeits it for every stage after
