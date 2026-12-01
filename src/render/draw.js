@@ -1673,6 +1673,106 @@ function draw() {
 
 /* one warden's sprite, auras and cooldown readouts. Extracted verbatim from the
    old single-player block; cooldown arcs only draw for the LOCAL warden. */
+function drawBrokerWarden(P, px, py, aim, col, tint, hpFrac) {
+  const t = Game.time;
+  const sway = Math.sin(t * 1.8 + px * 0.03) * 0.08;
+  cx.shadowBlur = 8;   // tighter halo than the default: the coat and sack must read
+
+  cx.save();
+  cx.translate(px, py);
+  cx.rotate(aim);
+
+  /* ---- the long coat: a tapered shell that reads wider at the hem ---- */
+  cx.fillStyle = "#33281a";
+  cx.beginPath();
+  cx.moveTo(7, -4.6);
+  cx.quadraticCurveTo(0, -7.2, -12, -6);
+  cx.quadraticCurveTo(-16, 0, -12, 6);
+  cx.quadraticCurveTo(0, 7.2, 7, 4.6);
+  cx.quadraticCurveTo(10, 0, 7, -4.6);
+  cx.closePath(); cx.fill();
+  cx.strokeStyle = "#6b5430"; cx.lineWidth = 1.1; cx.stroke();
+  /* gold hem along the back */
+  cx.strokeStyle = "#e3c168"; cx.globalAlpha = 0.85; cx.lineWidth = 1.1;
+  cx.beginPath(); cx.moveTo(-11.4, -5.7); cx.quadraticCurveTo(-15, 0, -11.4, 5.7); cx.stroke();
+  /* gold lapels at the shoulders */
+  cx.globalAlpha = 0.7;
+  cx.beginPath(); cx.moveTo(4.6, -5.4); cx.lineTo(1.4, -2.2); cx.stroke();
+  cx.beginPath(); cx.moveTo(4.6, 5.4); cx.lineTo(1.4, 2.2); cx.stroke();
+  /* the coat's centre seam */
+  cx.globalAlpha = 1;
+  cx.strokeStyle = "#171310"; cx.lineWidth = 1;
+  cx.beginPath(); cx.moveTo(-11.5, 0); cx.lineTo(5, 0); cx.stroke();
+  cx.globalAlpha = 1;
+
+  /* ---- head under a wide brim, one gold eye beneath it ---- */
+  cx.fillStyle = "#d9b98a";
+  cx.beginPath(); cx.ellipse(4.6, 0, 3.0, 2.7, 0, 0, TAU); cx.fill();
+  cx.fillStyle = "#100d09";
+  cx.beginPath(); cx.ellipse(4.2, 0, 4.4, 5.6, 0, 0, TAU); cx.fill();
+  cx.fillStyle = "#171310";
+  cx.beginPath(); cx.ellipse(3.0, 0, 2.2, 3.1, 0, 0, TAU); cx.fill();
+  cx.shadowColor = "#ffd97a"; cx.shadowBlur = 7;
+  cx.fillStyle = Math.sin(t * 6) > -0.6 ? "#ffe9a8" : "#8a6b2a";
+  cx.beginPath(); cx.ellipse(6.4, -0.4, 0.7, 0.5, 0.2, 0, TAU); cx.fill();
+  cx.shadowBlur = 0;
+
+  drawWounds(cx, hpFrac, 10);
+
+  /* ---- the pistol: short, unlovely, honest ---- */
+  cx.strokeStyle = "#5e5a4a"; cx.lineWidth = 2.4; cx.lineCap = "round";
+  cx.beginPath(); cx.moveTo(6, -4.4); cx.lineTo(19, -4.4); cx.stroke();
+  cx.strokeStyle = "#2c2a22"; cx.lineWidth = 3.4;
+  cx.beginPath(); cx.moveTo(7, -4.4); cx.lineTo(12, -4.4); cx.stroke();
+  cx.lineCap = "butt";
+
+  /* ---- the sack of souls: heavy, cinched, lit from within ---- */
+  cx.save();
+  const bob = Math.sin(t * 2.4) * 1.4;
+  cx.translate(-6, 9 + bob);
+  cx.rotate(0.18 + sway);
+  cx.fillStyle = "#3a2a17";
+  cx.strokeStyle = "#5a4322"; cx.lineWidth = 1;
+  cx.beginPath();
+  cx.moveTo(0, -6);
+  cx.quadraticCurveTo(7, -3, 6.5, 3.5);
+  cx.quadraticCurveTo(6, 8.5, 0, 9);
+  cx.quadraticCurveTo(-6, 8.5, -6.5, 3.5);
+  cx.quadraticCurveTo(-7, -3, 0, -6);
+  cx.closePath(); cx.fill(); cx.stroke();
+  /* the drawn neck and its tie */
+  cx.fillStyle = "#2b1f10";
+  cx.fillRect(-2.4, -8.4, 4.8, 3.4);
+  cx.strokeStyle = "#e3c168"; cx.lineWidth = 1;
+  cx.beginPath(); cx.moveTo(-2.6, -6.6); cx.lineTo(2.6, -6.6); cx.stroke();
+  /* the souls burning inside */
+  cx.shadowColor = "#ffd97a"; cx.shadowBlur = 12;
+  cx.fillStyle = "#ffd97a"; cx.globalAlpha = 0.55 + 0.2 * Math.sin(t * 5);
+  cx.beginPath(); cx.ellipse(0, 2.4, 4.4, 4.2, 0, 0, TAU); cx.fill();
+  cx.shadowBlur = 6; cx.globalAlpha = 1;
+  cx.fillStyle = "#fff3c8";
+  for (let i = 0; i < 3; i++) {
+    const a = t * 1.6 + i * TAU / 3;
+    cx.beginPath();
+    cx.arc(Math.cos(a) * 2.2, 2.4 + Math.sin(a) * 1.7, 0.9, 0, TAU);
+    cx.fill();
+  }
+  cx.shadowBlur = 0;
+  cx.restore();
+
+  /* stray souls lifting off the mouth of the sack */
+  for (let i = 0; i < 3; i++) {
+    const ph = (t * 0.7 + i * 0.37) % 1;
+    const sx = -6 + Math.sin(t * 1.3 + i * 2.1) * 3;
+    const sy = 2 - ph * 15;
+    cx.globalAlpha = (1 - ph) * 0.85;
+    cx.fillStyle = "#ffe9a8";
+    cx.beginPath(); cx.arc(sx, sy, 1.1 + (1 - ph), 0, TAU); cx.fill();
+  }
+  cx.globalAlpha = 1;
+  cx.restore();
+}
+
 function drawWarden(P) {
   {
     if (P.gone) return;   // a disconnected partner's body fades from the world
@@ -1711,7 +1811,7 @@ function drawWarden(P) {
       cx.setLineDash([]); cx.globalAlpha = 1;
     }
     if (!blink && P.veilT <= 0) {
-      const col = P.dashT > 0 ? "#5ee6ff" : P.char === "sancho" ? "#b5162a" : P.char === "sinner" ? "#5a0f22" : P.char === "kim" ? "#9fc4dc" : P.char === "yi" ? "#e8c870" : P.char === "solemn" ? "#e8e2d0" : skinColorFor(P);
+      const col = P.dashT > 0 ? "#5ee6ff" : P.char === "sancho" ? "#b5162a" : P.char === "sinner" ? "#5a0f22" : P.char === "kim" ? "#9fc4dc" : P.char === "yi" ? "#e8c870" : P.char === "solemn" ? "#e8e2d0" : P.char === "broker" ? "#e3c168" : skinColorFor(P);
       const hpFrac = P.maxHp > 0 ? clamp(P.hp / P.maxHp, 0, 1) : 1;
       cx.shadowColor = col; cx.shadowBlur = 14; cx.globalAlpha = 1;
       /* the barrels: gun warpaint wins outright; bare metal takes the ruling rune's hue */
@@ -1777,6 +1877,10 @@ function drawWarden(P) {
       } else if (P.char === "solemn") {
         /* SOLEMN LAMENT — black coat, a coffin on his back, twin butterfly gun-swords */
         drawSolemnWarden(P, px, py, aim, col, tint, hpFrac);
+
+      } else if (P.char === "broker") {
+        /* THE SOULBROKER — brimmed dealer, one gold eye, and a sack of souls */
+        drawBrokerWarden(P, px, py, aim, col, tint, hpFrac);
 
       } else if (P.char === "wraith") {
         /* Diamond body + three ghostly trailing tendrils + piercing eye */

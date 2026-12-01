@@ -810,6 +810,29 @@ const Coop = {
           if (typeof brokerRender === "function") brokerRender();
         }
       } break;
+      /* THE SOULBROKER buys a rune SLOT: the host owns the price and the widen */
+      case "brokerSlot": if (Net.role === "host") {
+        const ch = players[m.pickerIdx ?? (peer && peer.idx)];
+        if (typeof brokerIs === "function" && brokerIs(ch) && brokerSlotsLeft(ch) > 0) {
+          const cost = brokerSlotPrice(ch);
+          if ((Game.score || 0) >= cost) {
+            brokerChargeSlot(ch, cost);
+            Net.sendR({ t: "brokerSlotAck", pickerIdx: ch.idx, bonus: ch.bonusRuneSlots || 0 });
+          }
+        }
+      } break;
+      case "brokerSlotAck": if (Net.role === "guest") {
+        const idx = m.pickerIdx ?? Net.localIdx;
+        const p = players[idx];
+        if (p && idx === Net.localIdx && typeof m.bonus === "number") {
+          p.bonusRuneSlots = m.bonus;
+          p.lockedRunes = null;          // the host widens the seal; mirror it here
+          recalc(p);
+          if (typeof checkRuneLock === "function") checkRuneLock(p);
+          if (typeof refreshRuneStrip === "function") refreshRuneStrip();
+          if (Game.broker && typeof brokerRender === "function") brokerRender();
+        }
+      } break;
       /* chat: host rebroadcasts so every warden hears it; dedupe by id keeps
          the sender's own echo from double-posting */
       case "chat": this.chatAdd(m);

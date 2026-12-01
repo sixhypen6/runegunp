@@ -15,8 +15,17 @@ const BROKER_FLOOR = 90;        // + per floor of depth
 const BROKER_STACK = 140;       // + per copy the warden already carries
 const BROKER_REROLL = 120;      // first re-roll of a floor's stock
 const BROKER_REROLL_STEP = 60;  // each re-roll after that costs more
+const BROKER_SLOT_BASE = 900;   // first extra rune slot
+const BROKER_SLOT_STEP = 800;   // each further slot costs this much more
+const BROKER_SLOT_DEPTH = 60;   // + per floor of depth
+const BROKER_SLOT_MAX = 4;      // extra slots past the base four (8 total)
+const BROKER_SOUL_MUL = 1.5;    // souls earned per kill (the table's fuel)
 
 function brokerIs(p) { return !!p && p.char === "broker"; }
+
+/* The SOULBROKER earns souls faster than anyone else — the table is paid in
+   them, so without this he would starve. Read by awardSouls(n, killer). */
+function brokerSoulMul(p) { return brokerIs(p) ? BROKER_SOUL_MUL : 1; }
 
 /* What the broker charges THIS warden for THIS rune right now. */
 function brokerPrice(p, id) {
@@ -26,6 +35,11 @@ function brokerPrice(p, id) {
 function brokerRerollPrice(B) {
   return BROKER_REROLL + BROKER_REROLL_STEP * ((B && B.rerolls) || 0);
 }
+function brokerSlotPrice(p) {
+  return BROKER_SLOT_BASE + BROKER_SLOT_STEP * ((p && p.bonusRuneSlots) || 0) +
+    BROKER_SLOT_DEPTH * depth();
+}
+function brokerSlotsLeft(p) { return Math.max(0, BROKER_SLOT_MAX - ((p && p.bonusRuneSlots) || 0)); }
 
 /* three distinct runes off the warden's own offer pool */
 function brokerRoll(p) {
@@ -71,7 +85,8 @@ function brokerRender() {
   const purse = $("brokerPurse");
   if (purse) {
     purse.innerHTML = "YOU CARRY <span style='color:var(--gold)'>" + Math.floor(Game.score || 0) +
-      "</span> SOULS &nbsp;·&nbsp; EVERY SOUL SPENT HERE NEVER REACHES THE VAULT";
+      "</span> SOULS &nbsp;·&nbsp; SOULS EARNED <span style='color:var(--gold)'>×" +
+      BROKER_SOUL_MUL.toFixed(1) + "</span> &nbsp;·&nbsp; EVERY SOUL SPENT HERE NEVER REACHES THE VAULT";
   }
   wrap.innerHTML = "";
   for (let i = 0; i < B.ids.length; i++) {
@@ -108,10 +123,23 @@ function brokerRender() {
     rer.textContent = "RE-ROLL STOCK — " + cost + " SOULS";
     rer.disabled = (Game.score || 0) < cost;
   }
+  const slot = $("brokerSlot");
+  if (slot) {
+    const left = brokerSlotsLeft(p);
+    if (left <= 0) {
+      slot.textContent = "ALL " + runeSlotCount(p) + " RUNE SLOTS CARVED — MAXIMUM";
+      slot.disabled = true;
+    } else {
+      const cost = brokerSlotPrice(p);
+      slot.textContent = "CARVE A NEW RUNE SLOT — " + cost + " SOULS · " +
+        runeSlotCount(p) + " → " + (runeSlotCount(p) + 1);
+      slot.disabled = (Game.score || 0) < cost;
+    }
+  }
   const note = $("brokerNote");
   if (note) {
     note.textContent = p.lockedRunes
-      ? "YOUR PATH IS SEALED — the table can only sharpen what you already carry."
+      ? "YOUR PATH IS SEALED — carve a new slot above to widen it, or re-roll the stock."
       : "the table closes when you walk away; it opens again on the next floor";
   }
 }
@@ -181,6 +209,54 @@ function brokerReroll() {
   brokerRender();
 }
 
+/* Buy one more rune slot. The table is paid in souls, so a slot is the most
+   expensive thing on it — and it LOOSENS a sealed path, so a warden who sealed
+   early can still widen his deck. A guest asks the host, as with every buy. */
+function brokerBuySlot() {
+  const p = localPlayer();
+  const B = Game.broker;
+  if (!p || !B || !brokerIs(p)) return;
+  if (brokerSlotsLeft(p) <= 0) return;
+  const cost = brokerSlotPrice(p);
+  if ((Game.score || 0) < cost) {
+    toast("NOT ENOUGH SOULS TO CARVE A NEW SLOT");
+    return;
+  }
+  if (typeof Net !== "undefined" && Net.active && Net.role === "guest") {
+    Net.sendR({ t: "brokerSlot", pickerIdx: Net.localIdx });
+    return;
+  }
+  brokerChargeSlot(p, cost);
+  if (typeof Net !== "undefined" && Net.active && Net.role === "host")
+    Net.sendR({ t: "brokerSlotAck", pickerIdx: p.idx, bonus: p.bonusRuneSlots || 0 });
+}
+
+/* Deduct, widen, and make it land. Shared by the host's own purchase and the
+   host-side validation of a guest's. */
+function brokerChargeSlot(p, cost) {
+  Game.score = Math.max(0, (Game.score || 0) - cost);
+  if (typeof updateScore === "function") updateScore();
+  brokerGrantSlot(p);
+  floatText(p.x, p.y - 30, "RUNES · " + runeSlotCount(p) + " SLOTS", "#e3c168", 16);
+  shockwaves.push({ x: p.x, y: p.y, r: 8, max: 170, speed: 600, dmg: 0,
+    hostile: false, color: "#e3c168", hitSet: new Set() });
+  for (let k = 0; k < 14; k++) particles.push({ x: p.x, y: p.y,
+    vx: rnd(-220, 220), vy: rnd(-220, 220), t: 0, life: rnd(0.35, 0.65), r: rnd(2, 4), color: "#e3c168" });
+  AudioFX.chest();
+  brokerRender();
+}
+
+/* +1 slot and a loosened seal: grantRiftSlot's pattern, so a full build can
+   take one more rune before it re-seals at the wider count. */
+function brokerGrantSlot(p) {
+  p.bonusRuneSlots = (p.bonusRuneSlots || 0) + 1;
+  p.lockedRunes = null;
+  recalc(p);
+  if (typeof checkRuneLock === "function") checkRuneLock(p);
+  if (typeof refreshRuneStrip === "function") refreshRuneStrip();
+}
+
 /* the table's own two buttons */
 if ($("brokerLeave")) $("brokerLeave").addEventListener("click", () => brokerLeave());
 if ($("brokerReroll")) $("brokerReroll").addEventListener("click", () => brokerReroll());
+if ($("brokerSlot")) $("brokerSlot").addEventListener("click", () => brokerBuySlot());

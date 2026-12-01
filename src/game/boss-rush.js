@@ -126,9 +126,9 @@ function bossRushSlain(e, killer) {
   const km = killer ? killer.mods : (localPlayer() && localPlayer().mods);
   if (e && e.kind >= 5 && typeof deepBossCleanup === "function") deepBossCleanup(e);
   const bounty = e ? ([400, 400, 400, 400, 1500, 600, 800, 2000, 3000][e.kind] || 400) : 400;
-  const award = awardSouls(Math.round(bounty * SOUL_RATE * (1 + (km ? km.midas : 0))));
+  const award = awardSouls(Math.round(bounty * SOUL_RATE * (1 + (km ? km.midas : 0))), killer);
   if (Game.flawless) {
-    const bonus = awardSouls(Math.round(bounty * SOUL_RATE * FLAWLESS_MUL * (1 + (km ? km.midas : 0))));
+    const bonus = awardSouls(Math.round(bounty * SOUL_RATE * FLAWLESS_MUL * (1 + (km ? km.midas : 0))), killer);
     Game.flawlessAward = bonus;
     Game.flawlessToast = 2.0;
     if (e) floatText(e.x, e.y - e.r - 66, "FLAWLESS +" + bonus, "#fff3c8", 24);

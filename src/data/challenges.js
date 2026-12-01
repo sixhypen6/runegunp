@@ -80,10 +80,12 @@ function challengeName(id) {
 /* Pay a combat award. With a multiplier the fraction is CARRIED in Game.soulFrac
    rather than rounded per kill: x1.25 of a 2-soul horror is 2.5, and rounding
    every payout would quietly turn a 1.25x run into a 1.5x one. Returns the whole
-   souls actually added, which is what the floater should show. */
-function awardSouls(n) {
+   souls actually added, which is what the floater should show.
+   `p` is the warden who earned it (the KEEL): the SOULBROKER's x1.5 lives here,
+   so every bounty source — kills, bosses, the gauntlet, FLAWLESS — pays it. */
+function awardSouls(n, p) {
   if (!(n > 0)) return 0;
-  const mul = soulMul();
+  const mul = soulMul() * (typeof brokerSoulMul === "function" ? brokerSoulMul(p) : 1);
   if (mul === 1) { Game.score += n; return n; }
   const exact = n * mul + (Game.soulFrac || 0);
   const whole = Math.floor(exact);

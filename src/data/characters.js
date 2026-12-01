@@ -113,7 +113,7 @@ const CHARS = {
     hp: 105, speed: 280, dashCd: 1.0, startRunes: 0, rerolls: 3, runeSlots: 5,
     weaponBase: { dmg: 30, rate: 2.0, size: 4, speed: 540, knock: 45 } },
   broker: { name: "SOULBROKER", glyph: "ᛗ", color: "#e3c168", cost: 52000,
-    desc: "A dealer in other people's answers. 78 vitality, a slow draw and one re-roll — the table is his gun. At the start of every floor he opens THE SOULBROKER'S TABLE: three runes on offer, priced in the souls this descent has earned. Buy as many as the purse allows, pay to re-roll the stock, or walk away and keep the souls for the Vault. Every soul spent at the table never reaches your bank.\nPrices climb with depth and with copies you already carry.",
+    desc: "A dealer in other people's answers. 78 vitality, a slow draw and one re-roll — the table is his gun. He earns souls at ×1.5 the usual rate, and at the start of every floor he opens THE SOULBROKER'S TABLE: three runes on offer, priced in the souls this descent has earned. Buy as many as the purse allows, pay to carve a permanent extra rune slot, re-roll the stock, or walk away and keep the souls for the Vault. Every soul spent at the table never reaches your bank.\nPrices climb with depth and with copies you already carry.",
     hp: 78, speed: 238, dashCd: 1.25, startRunes: 0, rerolls: 1, runeSlots: 4,
     broker: true },
   fortress: { name: "FORTRESS", glyph: "ᛝ", color: "#bcd0ff", cost: 65000,

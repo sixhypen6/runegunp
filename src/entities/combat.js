@@ -1082,7 +1082,7 @@ function killEnemy(e, killer) {
     Game.soulFrac = bonus - whole;
     gain += whole;
   }
-  const paid = awardSouls(gain);
+  const paid = awardSouls(gain, killer);
   if (paid > 0 && (e.boss || e.ambush || floaters.length < FLOATER_SOFT))
     floatText(e.x, e.y - 16, "+" + paid, "#ffd23d", e.boss || e.ambush ? 16 : 11);
   if (km && km.leech && !killer.downed) { killer.hp = Math.min(killer.maxHp, killer.hp + km.leech); updateHp(); }
@@ -1212,12 +1212,12 @@ function bossSlain(e, killer) {
   /* the hour, the glass and the posse return their runes and stop their clocks */
   if (e && e.kind >= 5) deepBossCleanup(e);
   const bounty = e ? ([400, 400, 400, 400, 1500, 600, 800, 2000, 3000][e.kind] || 400) : 400;
-  const award = awardSouls(Math.round(bounty * SOUL_RATE * (1 + (km ? km.midas : 0))));
+  const award = awardSouls(Math.round(bounty * SOUL_RATE * (1 + (km ? km.midas : 0))), killer);
   /* FLAWLESS: not one hit taken since the run began — the fall pays extra.
      A single scratch anywhere in the run forfeits this for every stage after,
      so the flag stays true across floors only while the run stays untouched. */
   if (Game.flawless) {
-    const bonus = awardSouls(Math.round(bounty * SOUL_RATE * FLAWLESS_MUL * (1 + (km ? km.midas : 0))));
+    const bonus = awardSouls(Math.round(bounty * SOUL_RATE * FLAWLESS_MUL * (1 + (km ? km.midas : 0))), killer);
     Game.flawlessAward = bonus;
     Game.flawlessToast = 2.0;
     if (e) floatText(e.x, e.y - e.r - 66, "FLAWLESS +" + bonus, "#fff3c8", 24);
