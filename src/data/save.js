@@ -42,6 +42,7 @@ const Meta = {
   runePause: true,    // freeze the run while a rune is picked (off: the fight keeps moving)
   pauseOnBlur: true,  // auto-pause a live run when the window/app loses focus
   showHiddenRunes: false,     // easter-egg runes only appear for hidden wardens unless toggled on
+  brokerClassicSprite: true,  // SOULBROKER's body: true = geometric "old warden" chassis · false = painted soul-sack
   ambushPriority: true,       // auto-aim and warden abilities favour the foes a rune chest's ambush sends
   warpPick: "far",            // WARP's ambush anchor: "far" (farthest) · "near" (nearest)
   cheatSecret: false,         // the auth-code secret: secret runes always on, reprieve ×3, exterminate ×2, shredder + every pet unlocked
@@ -274,6 +275,8 @@ function metaLoad() {
       Meta.zoneFx = d.zoneFx !== false;
       /* hidden runes toggle — defaults off for returning saves */
       Meta.showHiddenRunes = d.showHiddenRunes === true;
+      /* the SOULBROKER's classic chassis is the default; old saves keep it */
+      Meta.brokerClassicSprite = d.brokerClassicSprite !== false;
       /* ambush priority is on by default; WARP's anchor is the farthest one */
       Meta.ambushPriority = d.ambushPriority !== false;
       Meta.warpPick = d.warpPick === "near" ? "near" : "far";

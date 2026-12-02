@@ -1773,6 +1773,75 @@ function drawBrokerWarden(P, px, py, aim, col, tint, hpFrac) {
   cx.restore();
 }
 
+function drawBrokerClassicWarden(P, px, py, aim, col, tint, hpFrac) {
+  const t = Game.time;
+
+  cx.save();
+  cx.translate(px, py);
+  cx.rotate(aim);
+
+  /* the coat: a hexagon with a flat prow down the shot, like the old chassis */
+  const hex = (r) => {
+    cx.beginPath();
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * TAU + Math.PI / 6;
+      const x = Math.cos(a) * r, y = Math.sin(a) * r;
+      if (i === 0) cx.moveTo(x, y); else cx.lineTo(x, y);
+    }
+    cx.closePath();
+  };
+  cx.fillStyle = col; hex(14); cx.fill();
+  cx.fillStyle = "#2b2115"; hex(9.8); cx.fill();
+  /* gold lapels running from the shoulders to the centre seam */
+  cx.strokeStyle = "#e3c168"; cx.lineWidth = 1.2; cx.globalAlpha = 0.85;
+  cx.beginPath();
+  cx.moveTo(5.6, -5.4); cx.lineTo(1.2, -1.4);
+  cx.moveTo(5.6, 5.4); cx.lineTo(1.2, 1.4);
+  cx.stroke();
+  cx.globalAlpha = 1;
+
+  /* the wide brim: a dark ellipse lying across the head, the crown inset */
+  cx.fillStyle = "#120d09";
+  cx.beginPath(); cx.ellipse(4.6, 0, 4.4, 11.4, 0, 0, TAU); cx.fill();
+  cx.strokeStyle = "#e3c168"; cx.lineWidth = 1.1; cx.globalAlpha = 0.8;
+  cx.beginPath(); cx.ellipse(4.6, 0, 4.4, 11.4, 0, 0, TAU); cx.stroke();
+  cx.globalAlpha = 1;
+  cx.fillStyle = "#241b10";
+  cx.beginPath(); cx.arc(3.6, 0, 3.4, 0, TAU); cx.fill();
+  cx.strokeStyle = "#e3c168"; cx.lineWidth = 1;
+  cx.beginPath(); cx.arc(3.6, 0, 3.4, 0, TAU); cx.stroke();
+
+  /* one gold eye, set forward under the brim */
+  cx.shadowColor = "#ffd97a"; cx.shadowBlur = 7;
+  cx.fillStyle = Math.sin(t * 6) > -0.6 ? "#ffe9a8" : "#8a6b2a";
+  cx.beginPath(); cx.arc(7.0, 0, 1.5, 0, TAU); cx.fill();
+  cx.shadowBlur = 0;
+
+  /* the pistol: short, unlovely, honest */
+  cx.strokeStyle = tint; cx.lineWidth = 2.6; cx.lineCap = "round";
+  cx.beginPath(); cx.moveTo(8, 0); cx.lineTo(21, 0); cx.stroke();
+  cx.strokeStyle = "#2c2a22"; cx.lineWidth = 4.2;
+  cx.beginPath(); cx.moveTo(9, 0); cx.lineTo(14, 0); cx.stroke();
+  cx.lineCap = "butt";
+
+  drawCracks(cx, hpFrac, 11);
+  cx.restore();
+
+  /* the coin of souls: one struck medallion circling the dealer */
+  const a = t * 2.2 + 0.7;
+  const ox = px + Math.cos(a) * 20, oy = py + Math.sin(a) * 20;
+  cx.save();
+  cx.globalAlpha = 0.55 + 0.35 * Math.sin(t * 5);
+  cx.shadowColor = "#ffd97a"; cx.shadowBlur = 8;
+  cx.fillStyle = "#e3c168";
+  cx.beginPath(); cx.arc(ox, oy, 3.4, 0, TAU); cx.fill();
+  cx.shadowBlur = 0; cx.globalAlpha = 1;
+  cx.fillStyle = "#241b10";
+  cx.font = "bold 5px monospace"; cx.textAlign = "center"; cx.textBaseline = "middle";
+  cx.fillText("ᛗ", ox, oy + 0.5);
+  cx.restore();
+}
+
 function drawWarden(P) {
   {
     if (P.gone) return;   // a disconnected partner's body fades from the world
@@ -1879,8 +1948,13 @@ function drawWarden(P) {
         drawSolemnWarden(P, px, py, aim, col, tint, hpFrac);
 
       } else if (P.char === "broker") {
-        /* THE SOULBROKER — brimmed dealer, one gold eye, and a sack of souls */
-        drawBrokerWarden(P, px, py, aim, col, tint, hpFrac);
+        /* THE SOULBROKER — brimmed dealer, one gold eye, and a sack of souls.
+           The classic chassis matches the old wardens; the toggle swaps back
+           to the painted soul-sack. */
+        if (Meta.brokerClassicSprite !== false)
+          drawBrokerClassicWarden(P, px, py, aim, col, tint, hpFrac);
+        else
+          drawBrokerWarden(P, px, py, aim, col, tint, hpFrac);
 
       } else if (P.char === "wraith") {
         /* Diamond body + three ghostly trailing tendrils + piercing eye */
