@@ -469,6 +469,9 @@
   /* rune choice modal — 3-card layout */
   #rcCards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
   #brokerCards{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  /* the table's four actions sit as a 2x2 grid, not a wrapping ragged row */
+  #brokerShop .choice-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  #brokerShop .choice-row .menu-btn{width:100%;margin-top:0;padding:10px 8px;letter-spacing:.12em;text-indent:.12em}
   .rc-rune-card{flex:1;min-width:148px;max-width:210px;border:1px solid var(--line);
     background:rgba(0,0,0,.4);padding:14px 12px;text-align:center;transition:border-color .12s;display:flex;flex-direction:column}
   .rc-rune-card:hover{border-color:currentColor;box-shadow:0 0 12px currentColor}
@@ -1195,6 +1198,7 @@ body.bjOn #interactHint,body.bjOn #toast,body.bjOn .stick,body.bjOn .tbtns{displ
     <div class="hint" id="brokerPurse"></div>
     <div id="brokerCards"></div>
     <div class="choice-row">
+      <button class="menu-btn small" id="brokerHeal">MEND VITALITY</button>
       <button class="menu-btn small" id="brokerSlot">CARVE A NEW RUNE SLOT</button>
       <button class="menu-btn small" id="brokerReroll">RE-ROLL STOCK</button>
       <button class="menu-btn small" id="brokerLeave">LEAVE THE TABLE</button>

@@ -20,6 +20,8 @@ const BROKER_SLOT_STEP = 800;   // each further slot costs this much more
 const BROKER_SLOT_DEPTH = 60;   // + per floor of depth
 const BROKER_SLOT_MAX = 4;      // extra slots past the base four (8 total)
 const BROKER_SOUL_MUL = 1.5;    // souls earned per kill (the table's fuel)
+const BROKER_HEAL_HP = 25;      // vitality a mend restores
+const BROKER_HEAL_BASE = 1000;  // base price of a mend; MIDAS makes it dearer
 
 function brokerIs(p) { return !!p && p.char === "broker"; }
 
@@ -40,6 +42,12 @@ function brokerSlotPrice(p) {
     BROKER_SLOT_DEPTH * depth();
 }
 function brokerSlotsLeft(p) { return Math.max(0, BROKER_SLOT_MAX - ((p && p.bonusRuneSlots) || 0)); }
+/* A mend's price rises with MIDAS: the rune makes every kill richer, so the
+   broker's own economy inflates and the table charges him accordingly. */
+function brokerHealPrice(p) {
+  const midas = (p && p.runes && p.runes.midas) || 0;
+  return Math.round(BROKER_HEAL_BASE * (1 + midas / 10));
+}
 
 /* three distinct runes off the warden's own offer pool */
 function brokerRoll(p) {
@@ -135,6 +143,15 @@ function brokerRender() {
         runeSlotCount(p) + " → " + (runeSlotCount(p) + 1);
       slot.disabled = (Game.score || 0) < cost;
     }
+  }
+  const heal = $("brokerHeal");
+  if (heal) {
+    const full = p.hp >= p.maxHp;
+    const cost = brokerHealPrice(p);
+    heal.textContent = full
+      ? "ALREADY WHOLE — NO MEND NEEDED"
+      : "MEND " + BROKER_HEAL_HP + " VITALITY — " + cost + " SOULS";
+    heal.disabled = full || (Game.score || 0) < cost;
   }
   const note = $("brokerNote");
   if (note) {
@@ -256,7 +273,44 @@ function brokerGrantSlot(p) {
   if (typeof refreshRuneStrip === "function") refreshRuneStrip();
 }
 
-/* the table's own two buttons */
+/* Mend 25 vitality for a MIDAS-scaled price. A guest asks the host, which owns
+   the warden's real health; the ack carries the healed value back. */
+function brokerBuyHeal() {
+  const p = localPlayer();
+  const B = Game.broker;
+  if (!p || !B || !brokerIs(p)) return;
+  if (p.hp >= p.maxHp) return;
+  const cost = brokerHealPrice(p);
+  if ((Game.score || 0) < cost) {
+    toast("NOT ENOUGH SOULS TO MEND");
+    return;
+  }
+  if (typeof Net !== "undefined" && Net.active && Net.role === "guest") {
+    Net.sendR({ t: "brokerHeal", pickerIdx: Net.localIdx });
+    return;
+  }
+  brokerChargeHeal(p, cost);
+  if (typeof Net !== "undefined" && Net.active && Net.role === "host")
+    Net.sendR({ t: "brokerHealAck", pickerIdx: p.idx, hp: p.hp });
+}
+
+/* Deduct and mend. Shared by the host's own purchase and the host-side
+   validation of a guest's. */
+function brokerChargeHeal(p, cost) {
+  Game.score = Math.max(0, (Game.score || 0) - cost);
+  if (typeof updateScore === "function") updateScore();
+  const before = p.hp;
+  p.hp = Math.min(p.maxHp, p.hp + BROKER_HEAL_HP);
+  const healed = Math.max(0, Math.round(p.hp - before));
+  if (typeof healFlare === "function") healFlare(p.x, p.y);
+  if (typeof updateHp === "function") updateHp();
+  floatText(p.x, p.y - 30, "+" + healed + " VITALITY", "#7dff5e", 16);
+  AudioFX.pickup();
+  brokerRender();
+}
+
+/* the table's own buttons */
 if ($("brokerLeave")) $("brokerLeave").addEventListener("click", () => brokerLeave());
 if ($("brokerReroll")) $("brokerReroll").addEventListener("click", () => brokerReroll());
 if ($("brokerSlot")) $("brokerSlot").addEventListener("click", () => brokerBuySlot());
+if ($("brokerHeal")) $("brokerHeal").addEventListener("click", () => brokerBuyHeal());

@@ -833,6 +833,26 @@ const Coop = {
           if (Game.broker && typeof brokerRender === "function") brokerRender();
         }
       } break;
+      /* THE SOULBROKER mends at the table: the host owns the warden's health */
+      case "brokerHeal": if (Net.role === "host") {
+        const ch = players[m.pickerIdx ?? (peer && peer.idx)];
+        if (typeof brokerIs === "function" && brokerIs(ch) && ch.hp < ch.maxHp) {
+          const cost = brokerHealPrice(ch);
+          if ((Game.score || 0) >= cost) {
+            brokerChargeHeal(ch, cost);
+            Net.sendR({ t: "brokerHealAck", pickerIdx: ch.idx, hp: ch.hp });
+          }
+        }
+      } break;
+      case "brokerHealAck": if (Net.role === "guest") {
+        const idx = m.pickerIdx ?? Net.localIdx;
+        const p = players[idx];
+        if (p && idx === Net.localIdx && typeof m.hp === "number") {
+          p.hp = Math.min(p.maxHp, m.hp);
+          if (typeof updateHp === "function") updateHp();
+          if (Game.broker && typeof brokerRender === "function") brokerRender();
+        }
+      } break;
       /* chat: host rebroadcasts so every warden hears it; dedupe by id keeps
          the sender's own echo from double-posting */
       case "chat": this.chatAdd(m);
