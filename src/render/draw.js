@@ -1683,7 +1683,7 @@ function drawBrokerWarden(P, px, py, aim, col, tint, hpFrac) {
   cx.rotate(aim);
 
   /* ---- the long coat: a tapered shell that reads wider at the hem ---- */
-  cx.fillStyle = "#33281a";
+  cx.fillStyle = col;
   cx.beginPath();
   cx.moveTo(7, -4.6);
   cx.quadraticCurveTo(0, -7.2, -12, -6);
@@ -1720,7 +1720,7 @@ function drawBrokerWarden(P, px, py, aim, col, tint, hpFrac) {
   drawWounds(cx, hpFrac, 10);
 
   /* ---- the pistol: short, unlovely, honest ---- */
-  cx.strokeStyle = "#5e5a4a"; cx.lineWidth = 2.4; cx.lineCap = "round";
+  cx.strokeStyle = tint; cx.lineWidth = 2.4; cx.lineCap = "round";
   cx.beginPath(); cx.moveTo(6, -4.4); cx.lineTo(19, -4.4); cx.stroke();
   cx.strokeStyle = "#2c2a22"; cx.lineWidth = 3.4;
   cx.beginPath(); cx.moveTo(7, -4.4); cx.lineTo(12, -4.4); cx.stroke();
@@ -1880,7 +1880,7 @@ function drawWarden(P) {
       cx.setLineDash([]); cx.globalAlpha = 1;
     }
     if (!blink && P.veilT <= 0) {
-      const col = P.dashT > 0 ? "#5ee6ff" : P.char === "sancho" ? "#b5162a" : P.char === "sinner" ? "#5a0f22" : P.char === "kim" ? "#9fc4dc" : P.char === "yi" ? "#e8c870" : P.char === "solemn" ? "#e8e2d0" : P.char === "broker" ? "#e3c168" : skinColorFor(P);
+      const col = P.dashT > 0 ? "#5ee6ff" : P.char === "sancho" ? "#b5162a" : P.char === "sinner" ? "#5a0f22" : P.char === "kim" ? "#9fc4dc" : P.char === "yi" ? "#e8c870" : P.char === "solemn" ? "#e8e2d0" : skinColorFor(P);
       const hpFrac = P.maxHp > 0 ? clamp(P.hp / P.maxHp, 0, 1) : 1;
       cx.shadowColor = col; cx.shadowBlur = 14; cx.globalAlpha = 1;
       /* the barrels: gun warpaint wins outright; bare metal takes the ruling rune's hue */
