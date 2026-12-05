@@ -110,7 +110,7 @@ function outisResetFloor(p) {
   p.outisGrudge = 0;
   p.outisTattoo = 0;
   p.outisSeal = 0;
-  p.outisRising = 0;
+  p.outisRising = 1;  // the sealed sword opens the ledger with one stack of fever
   p.outisSlashT = 0;
   p.outisSkill3Cd = 0;
   p.outisCounterT = 0;
@@ -176,9 +176,13 @@ function outisSealName(n) {
 function outisBreakSeal(p, forced) {
   if (!p || (p.outisSeal || 0) >= 3) return false;
   p.outisSeal = (p.outisSeal || 0) + 1;
-  p.outisRising = Math.min(3, (p.outisRising || 0) + 1);
   p.outisSealCd = OUTIS_SEAL_GAP;
   const n = p.outisSeal;
+  /* Rising Fever: the sealed sword gives 1 stack, each removed seal gives 2,
+     Lævateinn itself gives none (max 5). Fever must burn off before the next
+     seal can open — this is what keeps the sword from unsealing too fast. */
+  let feverGain = n === 3 ? 0 : 2;
+  p.outisRising = Math.min(5, (p.outisRising || 0) + feverGain);
   if (p === localPlayer()) {
     const label = n >= 3 ? "LÆVATEINN — UNSEALED" : outisSealName(n) + " REMOVED";
     floatText(p.x, p.y - 48, label, n >= 3 ? "#fff0c8" : OUTIS_COL.ember, n >= 3 ? 20 : 16);
@@ -215,7 +219,12 @@ function outisCheckSeals(p) {
   if (!p || p.hp <= 0 || p.downed || p.gone) return;
   if ((p.outisSeal || 0) >= 3 || (p.outisSealCd || 0) > 0) return;
   const frac = p.maxHp > 0 ? p.hp / p.maxHp : 1;
-  if (frac <= OUTIS_SEAL_AT[p.outisSeal || 0]) outisBreakSeal(p, false);
+  const threshold = OUTIS_SEAL_AT[p.outisSeal || 0];
+  if (frac > threshold) return;
+  /* Sealed Sword: below 80% HP forces Time to Unpack regardless of Rising Fever. */
+  if ((p.outisSeal || 0) === 0) { outisBreakSeal(p, false); return; }
+  /* First and Second seal: the sword only opens once Rising Fever has burned off. */
+  if ((p.outisRising || 0) <= 0) outisBreakSeal(p, false);
 }
 
 /* [R] TIME TO UNPACK! — force the next seal open with blood. */
@@ -454,6 +463,11 @@ function outisTrySkill3(p) {
       if (p === localPlayer())
         floatText(p.x, p.y - 38, "VENGEANCE TATTOO ×" + p.outisTattoo, OUTIS_COL.tattoo, 15);
     }
+    /* Using Stamp of Vengeance spends 1 Rising Fever (once per turn). */
+    if (!p.outisRisingQUsed) {
+      p.outisRising = Math.max(0, (p.outisRising || 0) - 1);
+      p.outisRisingQUsed = true;
+    }
   }
   if (p === localPlayer())
     floatText(p.x, p.y - 56, laev ? "COMPLETE AND TOTAL EXTERMINATION" : "STAMP OF VENGEANCE",
@@ -580,7 +594,23 @@ function outisTick(p, dt) {
     p.outisCounterPending = Math.max(0, p.outisCounterPending - dt);
     if (p.outisCounterPending <= 0) outisCounterSweep(p);
   }
-  if (outisAuthority()) outisCheckSeals(p);
+  if (outisAuthority()) {
+    outisCheckSeals(p);
+    /* RISING FEVER decay: once per turn (at turn end / wave intermission),
+       and once per turn when Stamp of Vengeance is used. Flags reset per wave. */
+    const gw = Game.wave || 0;
+    if ((p.outisRisingWave || -1) !== gw) {
+      p.outisRisingWave = gw;
+      p.outisRisingQUsed = false;
+    }
+    /* RISING FEVER decay: once per turn at turn end (wave intermission).
+       Spend 1 Fever the moment the intermission begins, once per turn. */
+    const inIntermission = Game.intermission > 0;
+    if (inIntermission && !p.outisRisingInIntermission && (p.outisRising || 0) > 0) {
+      p.outisRising = Math.max(0, p.outisRising - 1);
+    }
+    p.outisRisingInIntermission = inIntermission;
+  }
 }
 
 /* ---------------------------------------------------------
@@ -596,6 +626,7 @@ function updateOutisCue(p) {
   const pips = "\u25c6".repeat(seal) + "\u25c7".repeat(3 - seal);
   let txt = "SEAL " + pips + " " + (seal >= 3 ? "LÆVATEINN" : outisSealName(seal));
   txt += " · GRUDGE " + (p.outisGrudge || 0) + "/" + OUTIS_GRUDGE_MAX;
+  txt += " · FEVER " + (p.outisRising || 0) + "/5";
   if ((p.outisTattoo || 0) > 0) txt += " · TATTOO " + p.outisTattoo + "/" + OUTIS_TATTOO_MAX;
   if ((p.outisSkill3Cd || 0) > 0) txt += " · [Q] " + p.outisSkill3Cd.toFixed(1) + "s";
   else txt += " · [Q] " + (seal >= 3 ? "EXTERMINATION" : "READY");
