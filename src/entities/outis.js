@@ -300,7 +300,38 @@ function outisHitEnemy(p, e, x, y, forceCrit, biteMul, unbroken) {
     if ((p.outisTattoo || 0) > 0) e.slowT = Math.max(e.slowT || 0, OUTIS_BIND_T);
   }
   if (!e.dead) applyMeleeElements(p, e, m);
+  /* LÆVATEINN's bite leaves a fire-wound: every cut bursts into embers at the
+     impact point; crits and UNBROKEN blows flash brighter and hotter. */
+  if (!guest && particles.length < 500) outisHitFX(p, e, x, y, crit, unbroken);
   return bite;
+}
+
+/* fire/ember burst on a cut landing — matches the Middle's burning sword. */
+function outisHitFX(p, e, x, y, crit, unbroken) {
+  const hot = crit || unbroken;
+  const count = hot ? 14 : 8;
+  const cx_ = e.x, cy_ = e.y;
+  for (let i = 0; i < count; i++) {
+    const a = rnd(0, TAU);
+    const sp = rnd(hot ? 140 : 70, hot ? 260 : 150);
+    const life = rnd(hot ? 0.35 : 0.2, hot ? 0.55 : 0.4);
+    const r = rnd(hot ? 2.6 : 1.6, hot ? 4.2 : 2.8);
+    particles.push({
+      x: cx_, y: cy_,
+      vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+      t: 0, life, r,
+      color: pick(hot ? ["#ffe6b0", "#ffd23d", "#fff4d8"] : ["#ffb347", "#ff7a3d", "#ff5a3d"]),
+    });
+  }
+  if (hot && particles.length < 500) {
+    /* a small lingering coal on the wound */
+    particles.push({
+      x: cx_, y: cy_,
+      vx: rnd(-12, 12), vy: rnd(-12, 12),
+      t: 0, life: rnd(0.6, 1.0), r: rnd(2, 3.4),
+      color: "#ffd23d",
+    });
+  }
 }
 
 /* one arc of the greatsword; returns the strongest horror it left standing */
@@ -443,6 +474,28 @@ function outisTrySkill3(p) {
       hostile: false, hit: true, hitSet: new Set(),
       color: laev ? "#ffd23d" : "#ff5a3d",
     });
+  }
+  /* cast explosion: the slam erupts in fire at her feet — Lævateinn's roar. */
+  if (particles.length < 460) {
+    const explCount = laev ? 26 : 16;
+    for (let i = 0; i < explCount; i++) {
+      const a = rnd(0, TAU);
+      const sp = rnd(laev ? 150 : 110, laev ? 300 : 220);
+      particles.push({
+        x: p.x, y: p.y,
+        vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+        t: 0, life: rnd(laev ? 0.5 : 0.35, laev ? 0.8 : 0.55),
+        r: rnd(laev ? 3 : 2, laev ? 5 : 3.4),
+        color: pick(laev ? ["#ffe6b0", "#ffd23d", "#ffb347"] : ["#ffb347", "#ff7a3d", "#ff5a3d"]),
+      });
+    }
+    if (particles.length < 460) {
+      particles.push({
+        x: p.x, y: p.y, vx: 0, vy: 0,
+        t: 0, life: laev ? 0.35 : 0.25, r: laev ? 14 : 9,
+        color: laev ? "#ffe6b0" : "#ffb347",
+      });
+    }
   }
   Game.shake = Math.max(Game.shake || 0, laev ? 14 : 10);
   AudioFX.slam();
