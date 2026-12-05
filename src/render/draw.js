@@ -1800,14 +1800,36 @@ function drawBrokerClassicWarden(P, px, py, aim, col, tint, hpFrac) {
   cx.beginPath(); cx.arc(6.2, 0, 1.6, 0, TAU); cx.fill();
   cx.shadowBlur = 0;
 
-  /* the pistol: short, unlovely, honest */
+  /* the pistol: a short blunderbuss with a flared, coin-ringed muzzle */
   cx.strokeStyle = tint; cx.lineWidth = 2.8; cx.lineCap = "round";
-  cx.beginPath(); cx.moveTo(8, 0); cx.lineTo(21, 0); cx.stroke();
+  cx.beginPath(); cx.moveTo(8, 0); cx.lineTo(17, 0); cx.stroke();
+  cx.lineWidth = 5.2;
+  cx.beginPath(); cx.moveTo(16.5, 0); cx.lineTo(21, 0); cx.stroke();
   cx.strokeStyle = "#2c2a22"; cx.lineWidth = 4.4;
-  cx.beginPath(); cx.moveTo(9, 0); cx.lineTo(14, 0); cx.stroke();
+  cx.beginPath(); cx.moveTo(9, 0); cx.lineTo(13, 0); cx.stroke();
+  /* the mouth rings like a coin slot */
+  cx.strokeStyle = "#e3c168"; cx.lineWidth = 1.2;
+  cx.beginPath(); cx.arc(22.5, 0, 2.6, 0, TAU); cx.stroke();
   cx.lineCap = "butt";
 
   drawCracks(cx, hpFrac, 11);
+  cx.restore();
+
+  /* the soul-coin: one small piece circling him, turning edge-on as it goes */
+  const a = t * 2.1;
+  const ox = px + Math.cos(a) * 21, oy = py + Math.sin(a) * 21;
+  const spin = Math.abs(Math.cos(t * 5.5));
+  cx.save();
+  cx.translate(ox, oy);
+  cx.scale(0.35 + 0.65 * spin, 1);
+  cx.globalAlpha = 0.8;
+  cx.shadowColor = "#ffd97a"; cx.shadowBlur = 5;
+  cx.fillStyle = "#e3c168";
+  cx.beginPath(); cx.arc(0, 0, 3.2, 0, TAU); cx.fill();
+  cx.shadowBlur = 0;
+  cx.fillStyle = "#241b10";
+  cx.font = "bold 5px monospace"; cx.textAlign = "center"; cx.textBaseline = "middle";
+  cx.fillText("ᛗ", 0, 0.5);
   cx.restore();
 }
 
