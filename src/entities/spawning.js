@@ -40,6 +40,15 @@ function makePlayer(cfg, idx) {
     yiPropelT: 0, yiPropelAng: 0, yiPropelSpd: 0, yiPropelWait: 0, yiPropelDur: 0,
     solemnSide: 0,
     slLiving: 10, slDeparted: 10, slReloadT: 0, slSkill3Cd: 0, slSwingT: 0, slSwingSide: 1, slS3StrikeT: 0, slHasteTurn: false, slCombatStart: false,
+    /* THE MIDDLE NURSEFATHER (Outis): Grudge → Vengeance Tattoo, the sealed
+       Lævateinn, the mark, the counter and the once-a-floor Grit */
+    outisGrudge: 0, outisTattoo: 0, outisSeal: 0, outisRising: 0, outisTattooN: 0,
+    outisSlashT: 0, outisSlashAng: 0, outisSlashReach: OUTIS_REACH_BASE, outisSlashDir: 1,
+    outisSkill3Cd: 0, outisCounterT: 0, outisCounterAnimT: 0, outisCounterPending: 0,
+    outisMarkId: null, outisMarkT: 0, outisGritArmed: false, outisGritT: 0,
+    outisUnpackCd: 0, outisSealCd: 0, outisFloorKey: null,
+    /* SAIKAI: the House of Spiders' inherited grudge */
+    saikaiDmgMul: 1, saikaiDr: 0, saikaiT: 0,
     /* REANIMATOR: the pack's command mode ("ai" hunts, "cursor" follows the mark) */
     thrallMode: "ai", thrallCursor: null,
     curses: {}, brandTick: 0, shield: 0, shieldMax: 0, shieldT: 0,

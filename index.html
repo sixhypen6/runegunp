@@ -99,6 +99,14 @@
     color:#e8e2d0;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(232,226,208,.42)}
   #solemnCue.on{display:block}
   #solemnCue.reload{color:#ffedb8;text-shadow:0 0 10px rgba(255,237,184,.85)}
+  /* THE MIDDLE NURSEFATHER's sealed sword, GRUDGE, TATTOO and the mark's clock */
+  #outisCue{display:none;margin-top:6px;font-size:calc(10px * var(--text-scale, 1));letter-spacing:.16em;
+    color:#c8384a;font-variant-numeric:tabular-nums;text-shadow:0 0 8px rgba(200,56,74,.45)}
+  #outisCue.on{display:block}
+  #outisCue.seal1{color:#ff9a6b}
+  #outisCue.seal2{color:#ffb347;text-shadow:0 0 10px rgba(255,122,61,.8)}
+  #outisCue.laevateinn{color:#ffe6b0;text-shadow:0 0 12px rgba(255,210,61,.95)}
+  #outisCue.ready{color:#ffd9c8}
   /* the NURSEFATHER's Unlocks — the Prescript speaks when Grace reaches 3 / 6 / 9 */
   #yiVoice{position:fixed;left:50%;bottom:31%;transform:translate(-50%,7px);width:min(680px,92vw);
     text-align:center;pointer-events:none;opacity:0;transition:opacity .32s ease,transform .32s ease}
@@ -803,6 +811,7 @@ body.bjOn #interactHint,body.bjOn #toast,body.bjOn .stick,body.bjOn .tbtns{displ
     <div id="kimCue"></div>
     <div id="yiCue"></div>
     <div id="solemnCue"></div>
+    <div id="outisCue"></div>
     <div id="drunkHud"><div id="drunkName"></div><div id="drunkBar"><div id="drunkFill"></div></div><div id="drunkTime"></div></div>
   </div>
   <div class="wave-wrap">
@@ -1632,6 +1641,7 @@ body.bjOn #interactHint,body.bjOn #toast,body.bjOn .stick,body.bjOn .tbtns{displ
 <script src="src/entities/kim.js"></script>
 <script src="src/entities/yi.js"></script>
   <script src="src/entities/solemn.js"></script>
+  <script src="src/entities/outis.js"></script>
 <script src="src/entities/bosses.js"></script>
 <script src="src/entities/deep.js"></script>
 <script src="src/entities/unknown.js"></script>

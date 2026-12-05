@@ -87,7 +87,13 @@ const PLAYER_FIELDS = ["x", "y", "vx", "vy", "hp", "maxHp", "shield", "shieldMax
   "yiProcReady", "yiProcMaxed", "yiDevice4T", "yiGraceStruck",
   "yiTurnHermesGained", "yiTurnHealed", "yiSkill3Cd", "yiFuriosoUsed",
   "yiWoundState", "yiIndulge", "yiMaskStagger",
-  "slLiving", "slDeparted", "slReloadT", "slSkill3Cd", "slSwingT", "slSwingSide", "slS3StrikeT", "slHasteTurn", "slCombatStart"];
+  "slLiving", "slDeparted", "slReloadT", "slSkill3Cd", "slSwingT", "slSwingSide", "slS3StrikeT", "slHasteTurn", "slCombatStart",
+  "outisGrudge", "outisTattoo", "outisSeal", "outisRising", "outisTattooN",
+  "outisSlashT", "outisSlashAng", "outisSlashReach", "outisSlashDir",
+  "outisSkill3Cd", "outisCounterT", "outisCounterAnimT", "outisCounterPending",
+  "outisMarkId", "outisMarkT", "outisGritArmed", "outisGritT",
+  "outisUnpackCd", "outisSealCd", "outisFloorKey",
+  "saikaiDmgMul", "saikaiDr", "saikaiT"];
 
 const NUM3 = v => typeof v === "number" ? Math.round(v * 100) / 100 : v;
 const QI = v => Math.round(v) || 0;                       // whole pixels
@@ -345,7 +351,11 @@ const Protocol = {
         for (const f of ["hp", "maxHp", "shield", "shieldMax", "iframes", "downed", "gone", "reviveT",
           "hardblood", "hbTimer", "hbStage", "weaponMode", "vampireExcess", "vampireMaxBonus",
           "seekerCd", "seekerMarkX", "seekerMarkY",
-          "warpCd", "warpSpeedStacks", "warpSpeedT"])
+          "warpCd", "warpSpeedStacks", "warpSpeedT",
+          /* the Middle's ledger and sword clock are HUD state on the guest too */
+          "outisGrudge", "outisTattoo", "outisSeal", "outisRising", "outisTattooN",
+          "outisSkill3Cd", "outisCounterT", "outisCounterAnimT", "outisMarkId", "outisMarkT", "outisGritArmed", "outisGritT",
+          "outisUnpackCd", "outisSealCd", "outisFloorKey", "saikaiDmgMul", "saikaiDr", "saikaiT"])
           if (o[f] !== undefined) p[f] = o[f];
       }
       p.curses = o.curses || {};

@@ -1871,7 +1871,7 @@ function drawWarden(P) {
       cx.setLineDash([]); cx.globalAlpha = 1;
     }
     if (!blink && P.veilT <= 0) {
-      const col = P.dashT > 0 ? "#5ee6ff" : P.char === "sancho" ? "#b5162a" : P.char === "sinner" ? "#5a0f22" : P.char === "kim" ? "#9fc4dc" : P.char === "yi" ? "#e8c870" : P.char === "solemn" ? "#e8e2d0" : skinColorFor(P);
+      const col = P.dashT > 0 ? "#5ee6ff" : P.char === "sancho" ? "#b5162a" : P.char === "sinner" ? "#5a0f22" : P.char === "kim" ? "#9fc4dc" : P.char === "yi" ? "#e8c870" : P.char === "solemn" ? "#e8e2d0" : P.char === "outis" ? "#c8384a" : skinColorFor(P);
       const hpFrac = P.maxHp > 0 ? clamp(P.hp / P.maxHp, 0, 1) : 1;
       cx.shadowColor = col; cx.shadowBlur = 14; cx.globalAlpha = 1;
       /* the barrels: gun warpaint wins outright; bare metal takes the ruling rune's hue */
@@ -1937,6 +1937,10 @@ function drawWarden(P) {
       } else if (P.char === "solemn") {
         /* SOLEMN LAMENT — black coat, a coffin on his back, twin butterfly gun-swords */
         drawSolemnWarden(P, px, py, aim, col, tint, hpFrac);
+
+      } else if (P.char === "outis") {
+        /* THE MIDDLE NURSEFATHER — black coat, broad hat, the sealed Lævateinn */
+        drawOutisWarden(P, px, py, aim, col, tint, hpFrac);
 
       } else if (P.char === "broker") {
         /* THE SOULBROKER — brimmed dealer, one gold eye, and a sack of souls.

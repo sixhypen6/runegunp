@@ -180,6 +180,9 @@ function updatePlayer(p, inp, dt) {
   p.reprieveCd = Math.max(0, (p.reprieveCd || 0) - dt);
   p.reprieveFreezeT = Math.max(0, (p.reprieveFreezeT || 0) - dt);
   p.hasteT = Math.max(0, (p.hasteT || 0) - dt);
+  /* SAIKAI: the inherited grudge burns down like any other turn's buff */
+  p.saikaiT = Math.max(0, (p.saikaiT || 0) - dt);
+  if (p.saikaiT <= 0) { p.saikaiDmgMul = 1; p.saikaiDr = 0; }
   p.seekerCd = Math.max(0, (p.seekerCd || 0) - dt);
   p.kickT = Math.max(0, (p.kickT || 0) - dt);
   p.sanchoSlashT = Math.max(0, (p.sanchoSlashT || 0) - dt);
@@ -225,12 +228,15 @@ function updatePlayer(p, inp, dt) {
     if (isLocal && typeof updateKimCue === "function") updateKimCue(p);
     if (isLocal && typeof updateYiCue === "function") updateYiCue(p);
     if (isLocal && typeof updateSolemnCue === "function") updateSolemnCue(p);
+    if (isLocal && typeof updateOutisCue === "function") updateOutisCue(p);
     /* SOLEMN LAMENT: reload cooldown */
     if (typeof slTick === "function") slTick(p, dt);
   /* BAMBOO-HATTED KIM: the swing's afterglow and the mark's clock */
   if (typeof kimTick === "function") kimTick(p, dt);
   /* THE INDEX NURSEFATHER: Grace, Karmic, the mark's clock, and his gloom */
   if (typeof yiTick === "function") yiTick(p, dt);
+  /* THE MIDDLE NURSEFATHER: the sealed sword's clock, Grudge, the mark, and the counter */
+  if (typeof outisTick === "function") outisTick(p, dt);
   /* DOWNED: a slow crawl toward help — no dash, no gun, no interactions */
   if (p.downed) {
     p.x += mx * p.speed * 0.35 * dt;
@@ -264,11 +270,16 @@ function updatePlayer(p, inp, dt) {
   /* SOLEMN LAMENT — Q is Goodbye Now: spend all Living and Departed, fire a
      barrage, then lunge. The guest keeps its copy in step through snapshots. */
   if (p.char === "solemn" && inp.surgeTap && typeof slTrySkill3 === "function") slTrySkill3(p);
+  /* THE MIDDLE NURSEFATHER — Q spends the whole ledger (Stamp of Vengeance, or
+     Complete and Total Extermination at Lævateinn); R forces the next seal open
+     for blood (Time to Unpack!). The host runs a guest's cast from the wire. */
+  if (p.char === "outis" && inp.surgeTap && typeof outisTrySkill3 === "function") outisTrySkill3(p);
+  if (p.char === "outis" && inp.recallTap && typeof outisTryUnpack === "function") outisTryUnpack(p);
   /* WARP — R tears four rifts around the nearest foe. The host runs a guest's
      cast from the wire frame, so both wardens see the same shred. Reanimator
      and Sancho keep R for their own abilities; a Passenger never shares it. */
   if (inp.recallTap && typeof warpActivate === "function" && warpCanUse(p) &&
-      p.char !== "necromancer" && p.char !== "sancho" && warpAuthority()) warpActivate(p);
+      p.char !== "necromancer" && p.char !== "sancho" && p.char !== "outis" && warpAuthority()) warpActivate(p);
   /* SEEKER — local navigation marks. They are never world state: a guest marks
      their own screen, and the host never has to agree with it. */
   if (isLocal && p.pet === "seeker") {

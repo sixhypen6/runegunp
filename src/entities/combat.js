@@ -393,6 +393,8 @@ function spawnShot(p, x, y, baseAim, skip) {
   if (p.char === "kim") { kimSwing(p, x, y, baseAim); return; }
   /* THE INDEX NURSEFATHER: one swing of the pattern (entities/yi.js) */
   if (p.char === "yi") { yiSwing(p, x, y, baseAim); return; }
+  /* THE MIDDLE NURSEFATHER: one heavy cut of the sealed Lævateinn (entities/outis.js) */
+  if (p.char === "outis") { outisSwing(p, x, y, baseAim); return; }
   const sanchoMelee = p.char === "sancho" && p.weaponMode !== "ranged";
   if (sanchoMelee) { sanchoSwing(p, x, y, baseAim); return; }
   /* SOLEMN LAMENT — twin gun-swords fire one after another: left, right, left.
@@ -927,8 +929,9 @@ function damageEnemy(e, dmg, src) {
   /* whose gun is speaking — bullets/waves/pools carry their warden as `owner` */
   const ow = src && src.owner;
   const om = ow ? ow.mods : null;
-  /* the Marrow King's scattered soul wards him while a phylactery survives */
-  if (e.boss && e.kind === 1 && e.shielded) {
+  /* the Marrow King's scattered soul wards him while a phylactery survives —
+     an UNBROKEN blow (Outis's Vengeance Tattoo) walks straight through it */
+  if (e.boss && e.kind === 1 && e.shielded && !(src && src.unbroken)) {
     dmg *= 0.2;
     if (Math.random() < 0.12) floatText(e.x, e.y - e.r - 16, "WARDED — BREAK THE VESSELS", "#d8ffb0");
   }
@@ -966,6 +969,8 @@ function damageEnemy(e, dmg, src) {
   /* WRATH: the closer you are to death, the harder you hit — ONE HIT never
      drops vitality, so the rune feeds at full there (entities/combat.js hpMissingFrac) */
   if (om && om.wrath) dmg *= 1 + om.wrath * hpMissingFrac(ow || (typeof player !== "undefined" ? player : null));
+  /* SAIKAI: a House of Spiders ally carries a fallen sister's vengeance */
+  if (ow && ow.saikaiDmgMul > 1) dmg *= ow.saikaiDmgMul;
   if (Dev.dmgMul !== 1 && ow) dmg *= Dev.dmgMul;    // TEST TOOLS: damage ×20 (systems/devtools.js)
   /* THE UNKNOWN: phase locks, its carapace, the retort and the knitting (entities/unknown.js) */
   if (e.boss && e.kind === UNK_KIND) { dmg = unknownDamage(e, dmg); if (dmg <= 0) return; }
@@ -1092,6 +1097,9 @@ function killEnemy(e, killer) {
   /* KIM: the fallen feed him — one Drink stack per horror he fells */
   if (killer && killer.char === "kim" && typeof kimDrinkOnKill === "function")
     kimDrinkOnKill(killer);
+  /* OUTIS: felling the horror that last wronged her pays the ledger */
+  if (killer && killer.char === "outis" && typeof outisOnKill === "function")
+    outisOnKill(killer, e);
   /* type-specific death throes (cinder's fire ring, the slaghulk breaking apart)
      fire BEFORE the ambush ledger, so anything the corpse spawns keeps the trap armed */
   const TD = ETYPES[e.type];
@@ -1361,7 +1369,9 @@ function hurtPlayer(p, dmg, src) {
   if (typeof Net !== "undefined" && Net.role === "guest") return;   // hp arrives via snapshots
   if (p.iframes > 0 || p.dashT > 0 || p.veilT > 0 || p.downed || Game.state !== "play") return;
   if (Dev.god) return;                                 // TEST TOOLS: god mode (systems/devtools.js)
-  if (p.shield > 0) { shieldBurst(p); return; }   // shield soaks the hit, then detonates
+  /* a shield soaks the hit, then detonates — unless the blow is UNBROKEN
+     (Outis's Vengeance Tattoo), which reaches through the ward untouched */
+  if (p.shield > 0 && !(src && src.unbroken)) { shieldBurst(p); return; }
   /* WRATHFUL horrors — and everything they hurl — strike half again as hard */
   if (src && src.wrath) dmg *= WRATH_DMG_MUL;
   /* THE INDEX NURSEFATHER's UNLOCK: Defence Level +1/+2/+3 reads as a guard */
@@ -1371,6 +1381,8 @@ function hurtPlayer(p, dmg, src) {
   if (typeof gauntletDmgMul === "function") dmg *= gauntletDmgMul();
   /* AEGIS: wards bleed the force from the blow before it lands */
   if (p.mods.dr) dmg *= 1 - p.mods.dr;
+  /* SAIKAI: the inherited grudge of a fallen House of Spiders warden */
+  if (p.saikaiDr > 0) dmg *= 1 - p.saikaiDr;
   /* YIELD MY FLESH — while Poise stands at 3 or more, each stack turns aside
      3% of the blow (max -15%) — the meat refuses to answer */
   if (p.char === "kim" && (p.kimPoise || 0) >= 3)
@@ -1392,6 +1404,11 @@ function hurtPlayer(p, dmg, src) {
     if (p === localPlayer())
       floatText(p.x, p.y - 28, "RIPOSTE", "#ffe36e", 13);
   }
+  /* OUTIS: the blow is written in the ledger — Grudge, the mark it leaves,
+     Ridiculous Grit at half vitality, and the Rule Violation counter */
+  if (p.char === "outis" && typeof outisOnHurt === "function") outisOnHurt(p, src, dmg);
+  /* a partner's wound feeds her Grudge too (its own authority guard lives in outisGainGrudge) */
+  if (typeof outisAllyHurt === "function") outisAllyHurt(p);
   Game.flawless = false;                               // the run is scarred — no FLAWLESS bounty from here on
   /* REPRIEVE: a lethal blow is refused. The hour holds its breath — the horde
      freezes mid-step, the wound closes, and a brief ward keeps the next hit from
@@ -1492,6 +1509,8 @@ function downPlayer(p) {
   }
   p.downed = true; p.reviveT = 0;
   p.dashT = 0; p.veilT = 0; p.autoFire = false;
+  /* SAIKAI: a fallen House of Spiders warden passes her grudge to her sisters */
+  if (typeof outisSaikaiOnDown === "function") outisSaikaiOnDown(p);
   floatText(p.x, p.y - 26, "DOWN", "#ff4d5e", 20);
   toast(p === localPlayer() ? "YOU ARE DOWN — A WARDEN CAN LIFT YOU"
                             : "A WARDEN IS DOWN — REACH THEM");
